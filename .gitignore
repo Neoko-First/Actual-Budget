@@ -1,0 +1,6 @@
+# Données personnelles Actual Budget - NE JAMAIS COMMITER
+actual-data/
+
+# Divers
+.env
+*.log

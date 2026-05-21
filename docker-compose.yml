@@ -1,0 +1,8 @@
+services:
+  actual-server:
+    image: actualbudget/actual-server:latest
+    ports:
+      - "5006:5006"  # port local:port container
+    volumes:
+      - ./actual-data:/data  # tes données persistent dans ce dossier local
+    restart: unless-stopped
