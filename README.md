@@ -23,7 +23,7 @@
 docker compose up -d
 ```
 
-L'application est accessible sur **http://localhost:5006**
+L'application est accessible sur **http://localhost:5006** (uniquement depuis cette machine : le port est lié à `127.0.0.1`).
 
 ### Arrêter l'application
 
@@ -35,13 +35,16 @@ docker compose down
 
 ## 🔄 Mettre à jour Actual Budget
 
-Les mises à jour ne sont **pas automatiques**. Il faut explicitement re-télécharger la nouvelle image Docker.
+La version de l'image est **fixée** dans `docker-compose.yml` (ex. `actualbudget/actual-server:26.8.1`) : un `pull` ne change donc rien tant que le tag n'est pas modifié.
 
 ```bash
-# 1. Télécharge la dernière version depuis Docker Hub
-docker compose pull
+# 1. Faire une sauvegarde (cf. section « Sauvegarde & restauration »)
 
-# 2. Recrée le container avec la nouvelle image
+# 2. Remplacer le tag de l'image dans docker-compose.yml par la nouvelle version
+#    (liste des versions : https://github.com/actualbudget/actual/releases)
+
+# 3. Télécharger l'image et recréer le container
+docker compose pull
 docker compose up -d
 ```
 
@@ -56,12 +59,36 @@ docker compose up -d
 actual-budget/
 ├── docker-compose.yml   # config Docker (versionné sur Git)
 ├── actual-data/         # ⚠️ données personnelles (ignoré par Git)
-│   └── ...
+├── backups/             # ⚠️ sauvegardes datées de actual-data (ignoré par Git)
+├── private/             # ⚠️ documents personnels, ex. stratégie budgétaire (ignoré par Git)
 └── .gitignore
 ```
 
 Le dossier `actual-data/` contient toutes tes données financières (budget, transactions, etc.).  
-Il est **exclu du repo Git** via `.gitignore` — ne jamais le commiter.
+`actual-data/`, `backups/` et `private/` sont **exclus du repo Git** via `.gitignore` — ne jamais les commiter : **ce repo est public**.
+
+---
+
+## 💾 Sauvegarde & restauration
+
+La sauvegarde se fait en copiant `actual-data/`, **container arrêté** (sinon la base SQLite peut être copiée en cours d'écriture).
+
+```powershell
+# Sauvegarde
+docker compose stop
+Copy-Item -Recurse actual-data "backups/$(Get-Date -Format yyyy-MM-dd)"
+docker compose start
+```
+
+```powershell
+# Restauration (remplace les données actuelles : faire d'abord une sauvegarde)
+docker compose stop
+Remove-Item -Recurse actual-data
+Copy-Item -Recurse backups/2026-08-13 actual-data
+docker compose start
+```
+
+> 💡 Ajouter un suffixe au nom du dossier pour les sauvegardes multiples d'un même jour (ex. `2026-08-13-post-corrections`).
 
 ---
 

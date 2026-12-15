@@ -1,6 +1,9 @@
 # Données personnelles Actual Budget - NE JAMAIS COMMITER
-actual-data/
-actual-data.backup-*/
+/actual-data/
+/backups/
+
+# Documents personnels (stratégie budgétaire, notes) : le repo est public
+/private/
 
 # Divers
 .env

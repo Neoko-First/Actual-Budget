@@ -1,8 +1,12 @@
 services:
   actual-server:
-    image: actualbudget/actual-server:latest
+    # Version fixée pour éviter une mise à jour non voulue au prochain `pull`.
+    # Pour mettre à jour : changer ce tag (cf. README, section « Mettre à jour »).
+    image: actualbudget/actual-server:26.8.1
+    container_name: actual-budget
     ports:
-      - "5006:5006"  # port local:port container
+      # Lié à 127.0.0.1 : accessible uniquement depuis cette machine, pas depuis le réseau local
+      - "127.0.0.1:5006:5006"
     volumes:
-      - ./actual-data:/data  # tes données persistent dans ce dossier local
+      - ./actual-data:/data # les données persistent dans ce dossier local
     restart: unless-stopped
